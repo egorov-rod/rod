@@ -451,6 +451,7 @@ details.callout[open]>summary{margin-bottom:4px}
 .lm-tip{display:none;position:absolute;z-index:2;max-width:min(290px,80%);background:var(--card);border:1px solid var(--line2);border-radius:10px;box-shadow:var(--shadow);padding:9px 12px;font-size:12.5px;line-height:1.4;pointer-events:none}
 .lm-tip b{display:block;font:600 16px var(--serif)}.lm-tip span{color:var(--ink2)}.lm-tip div{margin-top:4px}.lm-tip i{display:block;margin-top:5px;color:var(--ink2)}
 .lm-t{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--ink2);flex-wrap:wrap}
+.lm-t[hidden]{display:none}
 .lm-t input{flex:1;min-width:140px;accent-color:var(--accent)}
 .lm-t button{border:1px solid var(--line2);background:var(--card);border-radius:9px;height:32px;padding:0 12px;font:13px var(--sans);color:var(--ink);cursor:pointer}.lm-t button:hover{border-color:var(--accent)}
 .lm-t .lm-play{width:40px;padding:0;color:var(--accent)}.lm-t .lm-all.on{background:var(--ink);color:#fff;border-color:var(--ink)}

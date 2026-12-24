@@ -10,6 +10,8 @@ function dec(a,from){var n=(a.length-from)/2,p=new Float32Array(n*2),x=0,y=0,b=[
     if(X<b[0])b[0]=X;if(X>b[2])b[2]=X;if(Y<b[1])b[1]=Y;if(Y>b[3])b[3]=Y;}
   return {p:p,b:b,r:from?a[0]:0};}
 var LAND=B.land.map(function(a){return dec(a,0);}),LAKES=B.lakes.map(function(a){return dec(a,0);}),RIV=B.riv.map(function(a){return dec(a,1);});
+// точное русло Оки у Усадья: на близком масштабе вместо грубых рек подложки
+var OKA=(B.oka||[]).map(function(l){return l.map(function(p){return [p[1],my(p[0])];});}),NEARK=700;
 // ориентиры: название, широта, долгота, с какого масштаба показывать, 1 — море
 var REF=[['Москва',55.75,37.62,0],['Петербург',59.94,30.32,6],['Киев',50.45,30.52,6],['Минск',53.9,27.56,14],['Варшава',52.23,21.01,8],['Берлин',52.52,13.4,8],['Казань',55.79,49.11,8],['Екатеринбург',56.84,60.6,5],['Омск',54.99,73.37,7],['Новосибирск',55.03,82.92,0],['Красноярск',56.01,92.87,7],['Иркутск',52.29,104.3,0],['Чита',52.03,113.5,8],['Якутск',62.03,129.7,0],['Владивосток',43.12,131.89,0],['Самара',53.2,50.15,12],['Волгоград',48.71,44.51,8],['Ростов-на-Дону',47.23,39.72,14],['Архангельск',64.54,40.52,5],['Мурманск',68.97,33.07,6],['Ташкент',41.3,69.24,0],['Тбилиси',41.69,44.8,8],['Стамбул',41.01,28.98,8],['Калуга',54.51,36.26,24],['Тула',54.19,37.62,24],['Рязань',54.63,39.74,24],['Тамбов',52.72,41.45,30],['Липецк',52.61,39.6,40],['Смоленск',54.78,32.05,24],['Псков',57.82,28.33,24],['Новоржев',57.03,29.34,90],['Ржев',56.26,34.33,60],['Вязьма',55.21,34.3,60],['Воронеж',51.66,39.2,24],['Харьков',49.99,36.23,16],['Владимир',56.13,40.41,30],['Вологда',59.22,39.89,20],['Саратов',51.53,46.03,20],['Пенза',53.2,45.0,24],['Рига',56.95,24.11,14],['Хабаровск',48.48,135.08,10],['Чёрное море',43.4,34.5,6,1],['Балтийское море',57.6,19.6,10,1],['Каспийское море',42,50.7,8,1],['Охотское море',55,149,3,1],['Баренцево море',72,40,4,1],['Берингово море',58,180,3,1]];
 function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a) e.setAttribute(k,a[k]);if(p) p.appendChild(e);return e;}
@@ -20,7 +22,7 @@ function init(box){
   var tip=view.querySelector('.lm-tip'),rng=box.querySelector('input'),out=box.querySelector('output'),play=box.querySelector('.lm-play'),all=box.querySelector('.lm-all'),items=[].slice.call(box.querySelectorAll('.lm-list li'));
   var P=D.p.map(function(p,i){return {i:i,n:p.n,x:mx(p.xy[1]),y:my(p.xy[0]),c:p.c,note:p.note,ap:p.ap,v:[]};});
   D.e.forEach(function(e,i){P[e[0]].v.push({i:i,a:e[1],b:e[2],w:e[3],t:e[4],trip:e[5]});});
-  var W=0,H=0,k=1,cx=0,cy=0,year=null,hov=-1,timer=null,Y0=D.y[0],Y1=D.y[1],raf=0;
+  var W=0,H=0,k=1,cx=0,cy=0,year=null,hov=-1,timer=null,Y0=D.y[0],Y1=D.y[1],raf=0,KM=900;
   var X=function(x){return (x-cx)*k+W/2;},Y=function(y){return (cy-y)*k+H/2;};
   function years(p,y){var s=0;p.v.forEach(function(v){if(!v.trip) s+=Math.max(0,Math.min(v.b,y==null?1e9:y+1)-v.a);});return s;}
   function seen(p,y){return y==null||p.v.some(function(v){return Math.floor(v.a)<=y;});}
@@ -29,15 +31,19 @@ function init(box){
   function fit(list,maxk){var b=[1e9,1e9,-1e9,-1e9];list.forEach(function(p){b[0]=Math.min(b[0],p.x);b[2]=Math.max(b[2],p.x);b[1]=Math.min(b[1],p.y);b[3]=Math.max(b[3],p.y);});
     var px=W<560?56:110;k=Math.max(kmin(),Math.min(maxk||260,(W-2*px)/Math.max(1e-3,b[2]-b[0]),(H-90)/Math.max(1e-3,b[3]-b[1])));cx=(b[0]+b[2])/2;cy=(b[1]+b[3])/2;clamp();}
   function kmin(){return Math.max(W/226,H/(my(76.8)-my(33.2)));}
-  function clamp(){k=Math.max(kmin(),Math.min(900,k));var hx=W/2/k,hy=H/2/k;cx=Math.max(-12+hx,Math.min(214.9-hx,cx));cy=Math.max(my(33.1)+hy,Math.min(my(76.9)-hy,cy));}
-  function home(){var L=P.filter(function(p){return years(p)>=0.5;});if(L.length<2) L=P;fit(L);}
+  function clamp(){k=Math.max(kmin(),Math.min(KM,k));var hx=W/2/k,hy=H/2/k;cx=Math.max(-12+hx,Math.min(214.9-hx,cx));cy=Math.max(my(33.1)+hy,Math.min(my(76.9)-hy,cy));}
+  function home(){var L=P.filter(function(p){return years(p)>=0.5;});if(L.length<2) L=P;
+    // соседние деревни: разрешаем приблизить сильнее, чтобы круги не сливались
+    var xs=L.map(function(p){return p.x;}),ys=L.map(function(p){return p.y;}),sp=Math.max(Math.max.apply(null,xs)-Math.min.apply(null,xs),Math.max.apply(null,ys)-Math.min.apply(null,ys)),near=L.length>1&&sp<0.4;
+    KM=near?3600:900;fit(L,near?Math.min(3600,170/sp):0);}
   function path(o){var p=o.p;ctx.moveTo(X(p[0]),Y(p[1]));for(var i=2;i<p.length;i+=2) ctx.lineTo(X(p[i]),Y(p[i+1]));}
   function base(){
     var x0=cx-W/2/k,x1=cx+W/2/k,y0=cy-H/2/k,y1=cy+H/2/k,vis=function(o){return o.b[0]<x1&&o.b[2]>x0&&o.b[1]<y1&&o.b[3]>y0;};
     ctx.fillStyle='#d9e6ea';ctx.fillRect(0,0,W,H);
     ctx.beginPath();LAND.forEach(function(o){if(vis(o)){path(o);ctx.closePath();}});ctx.fillStyle='#fbf7ee';ctx.fill('evenodd');ctx.strokeStyle='#b9cdd4';ctx.lineWidth=0.8;ctx.stroke();
     var mr=k<5?3:k<12?5:k<28?6:k<60?8:12;ctx.lineJoin='round';
-    [[0,3,1.8],[4,6,1.3],[7,12,0.9]].forEach(function(g){if(g[0]>mr) return;ctx.beginPath();RIV.forEach(function(o){if(o.r>=g[0]&&o.r<=g[1]&&o.r<=mr&&vis(o)) path(o);});ctx.strokeStyle='#b4d0dc';ctx.lineWidth=g[2]*(k>20?1.5:1);ctx.stroke();});
+    if(k>=NEARK){ctx.beginPath();OKA.forEach(function(l){l.forEach(function(p,i){ctx[i?'lineTo':'moveTo'](X(p[0]),Y(p[1]));});});ctx.strokeStyle='#b4d0dc';ctx.lineWidth=Math.min(9,k/300);ctx.lineCap='round';ctx.stroke();}
+    else [[0,3,1.8],[4,6,1.3],[7,12,0.9]].forEach(function(g){if(g[0]>mr) return;ctx.beginPath();RIV.forEach(function(o){if(o.r>=g[0]&&o.r<=g[1]&&o.r<=mr&&vis(o)) path(o);});ctx.strokeStyle='#b4d0dc';ctx.lineWidth=g[2]*(k>20?1.5:1);ctx.stroke();});
     ctx.beginPath();LAKES.forEach(function(o){if(vis(o)&&(o.b[2]-o.b[0])*k>2){path(o);ctx.closePath();}});ctx.fillStyle='#d9e6ea';ctx.fill('evenodd');ctx.strokeStyle='#b9cdd4';ctx.lineWidth=0.7;ctx.stroke();
   }
   function over(){
@@ -67,6 +73,8 @@ function init(box){
       var tx=ok[2]==='start'?ok[0]:ok[2]==='end'?ok[0]+tw:ok[0]+tw/2;
       [t1,t2].forEach(function(t,i){t.setAttribute('x',tx);t.setAttribute('y',ok[1]+(i?25:12));t.setAttribute('text-anchor',ok[2]);});
       busy.push([ok[0],ok[1],ok[0]+tw,ok[1]+h,-1]);});
+    if(k>=NEARK){var vis=[];OKA.forEach(function(l){l.forEach(function(p){var x=X(p[0]),y=Y(p[1]);if(x>W*0.12&&x<W*0.88&&y>30&&y<H-20) vis.push([x,y]);});});
+      vis.some(function(v){var b=[v[0]-14,v[1]-22,v[0]+14,v[1]-7];if(!free(b,-2)) return false;var t=el('text',{'class':'sea',x:v[0],y:v[1]-10,'text-anchor':'middle'},gR);t.textContent='Ока';busy.push(b.concat(-1));return true;});}
     REF.forEach(function(c){if(k<c[3]) return;var x=X(c[2]),y=Y(my(c[1]));if(x<0||x>W||y<0||y>H) return;
       var t=el('text',{'class':c[4]?'sea':'ref',x:c[4]?x:x+5,y:y+3,'text-anchor':c[4]?'middle':'start'},gR);t.textContent=c[0];
       var tw=t.getComputedTextLength(),b=c[4]?[x-tw/2,y-8,x+tw/2,y+6]:[x-3,y-7,x+tw+6,y+6];
@@ -79,7 +87,7 @@ function init(box){
     if(w!==W){view.style.height='';var L=P.filter(function(p){return years(p)>=0.5;}),xs=(L.length<2?P:L).map(function(p){return p.x;}),need=(w-(w<560?112:220))/Math.max(1e-3,Math.max.apply(null,xs)-Math.min.apply(null,xs)),lim=need*(my(76.8)-my(33.2));
       if(lim<view.clientHeight) view.style.height=Math.max(210,Math.floor(lim))+'px';}
     var h=view.clientHeight,first=w!==W;if(w===W&&h===H) return;W=w;H=h;var d=Math.min(2,window.devicePixelRatio||1);cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);svg.setAttribute('viewBox','0 0 '+W+' '+H);if(first) home();clamp();draw();}
-  function zoom(f,px,py){px=px==null?W/2:px;py=py==null?H/2:py;var gx=cx+(px-W/2)/k,gy=cy-(py-H/2)/k;k*=f;k=Math.max(kmin(),Math.min(900,k));cx=gx-(px-W/2)/k;cy=gy+(py-H/2)/k;clamp();redraw();}
+  function zoom(f,px,py){px=px==null?W/2:px;py=py==null?H/2:py;var gx=cx+(px-W/2)/k,gy=cy-(py-H/2)/k;k*=f;k=Math.max(kmin(),Math.min(KM,k));cx=gx-(px-W/2)/k;cy=gy+(py-H/2)/k;clamp();redraw();}
   function setYear(y){year=y;var cur=y==null?null:D.e.filter(function(e){return !e[5]&&Math.floor(e[1])<=y&&e[2]>y;});
     all.classList.toggle('on',y==null);
     if(y==null){out.textContent='Двигайте ползунок или нажмите ▶, чтобы увидеть жизнь по годам.';}
@@ -110,8 +118,8 @@ function init(box){
     P.forEach(function(p){if(!seen(p,year)) return;var d=Math.hypot(X(p.x)-x,Y(p.y)-y),q=Math.max(9,rad(years(p,year)));if(d<=q+3&&q*0.6+d<bd){bd=q*0.6+d;best=p;}});
     var i=best?best.i:-1;if(i!==hov){hov=i;redraw();}
     if(!best){tip.style.display='none';return;}
-    tip.textContent='';var b=document.createElement('b');b.textContent=best.n;tip.appendChild(b);var ty=years(best);
-    if(ty>0){var s=document.createElement('span');s.textContent='всего '+(ty>=0.95?'около '+Math.round(ty)+' '+(Math.round(ty)%10===1&&Math.round(ty)%100!==11?'года':'лет'):'меньше года');tip.appendChild(s);}
+    tip.textContent='';var b=document.createElement('b');b.textContent=best.n;tip.appendChild(b);var ty=years(best),nov=best.v.every(function(v){return v.w==='годы не записаны';});
+    if(ty>0&&!nov){var s=document.createElement('span');s.textContent='всего '+(ty>=0.95?'около '+Math.round(ty)+' '+(Math.round(ty)%10===1&&Math.round(ty)%100!==11?'года':'лет'):'меньше года');tip.appendChild(s);}
     best.v.forEach(function(v){var d=document.createElement('div');d.textContent=v.w+(v.trip?' (приезд)':'')+(v.t?' — '+v.t:'');tip.appendChild(d);});
     if(best.note){var n=document.createElement('i');n.textContent='Точка на карте: '+best.note;tip.appendChild(n);}
     tip.style.display='block';var tx=x+16,tyy=y+14;if(tx+tip.offsetWidth>W-6) tx=x-tip.offsetWidth-14;if(tyy+tip.offsetHeight>H-6) tyy=H-6-tip.offsetHeight;tip.style.left=Math.max(4,tx)+'px';tip.style.top=Math.max(4,tyy)+'px';}
