@@ -26,6 +26,11 @@ document.addEventListener('click',function(e){var im=e.target.closest('img[data-
   lbi.src=im.getAttribute('src');lbc.innerHTML=(im.getAttribute('alt')||'')+(im.getAttribute('data-full')?' <a href="'+im.getAttribute('data-full')+'" target="_blank">Оригинал ↗</a>':'');lb.classList.add('on');});
 lb.addEventListener('click',function(e){if(e.target===lb||e.target.classList.contains('x')) lb.classList.remove('on');});
 document.addEventListener('keydown',function(e){if(e.key==='Escape') lb.classList.remove('on');});
+// подсказки на диаграммах: элементы с data-tip
+var tip=document.createElement('div');tip.className='vtip';document.body.appendChild(tip);
+document.addEventListener('mouseover',function(e){var t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.classList.remove('on');return;}tip.innerHTML=t.getAttribute('data-tip');tip.classList.add('on');});
+document.addEventListener('mousemove',function(e){if(!tip.classList.contains('on')) return;var x=e.clientX+14,y=e.clientY+14;
+  if(x+tip.offsetWidth>innerWidth-8) x=e.clientX-tip.offsetWidth-14;if(y+tip.offsetHeight>innerHeight-8) y=e.clientY-tip.offsetHeight-14;tip.style.left=x+'px';tip.style.top=y+'px';});
 // подсветка оглавления
 var links=[].slice.call(document.querySelectorAll('.toc > a'));
 if(links.length&&'IntersectionObserver' in window){
