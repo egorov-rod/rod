@@ -1,4 +1,4 @@
-:root{--p-bokovo:#8c2a2e;--p-usadye:#d0403a;--p-odessa:#ec948a;--p-meshkovo:#f0852c;--p-bunakovo:#c04a94;--p-mikhalevo:#9a4a12;--p-ulyanikha:#d2b000;--p-gremyachka:#244f9e;--p-nikgai:#5a96e0;--p-kozmodem:#239a5f;--p-spb:#862744;--p-komsomolsk:#ce575a;--p-gorky:#b1334c;--p-saratov:#da8781;--p-moscow:#cc4f5b;--p-lyubertsy:#a93151;--p-shadrinsk:#d87a7a;--p-amsterdam:#ca485c;--p-khabarovsk:#a23c2f;--p-vidyaevo:#d67278;--p-zelenodolsk:#c8405e;--p-onega:#9b322d;--p-grodno:#d46b77;--p-front:#4d4740;--p-zenilovo:#932b2d;--p-ilyinskoe:#d26378;--p-korovina:#be4337;--p-rechki:#a0790d;--p-virino:#efcd36;--p-ryazhsk:#276b86;--p-ranenburg:#5782ce;--p-ryazan:#337db1;--p-skopin:#8196da;--p-lopatino:#4f87cc;--p-vosleby:#3181a9;--p-taptykovo:#7a97d8;--p-rozhgai:#488dca;--p-kharkov:#2f44a2;--p-medvino:#729ad6;--p-borovki:#4093c8;--p-zimarovo:#2d4a9b;--p-bukhovoe:#6b9dd4;--p-golitsyno:#399bc5;--p-rykova:#2b4f93;--p-pashnevo:#63a2d2;--p-kaunas:#3754be;--p-lugansk:#29538c;--p-andijan:#5ca7d0;--p-shantalovo:#355bb6;--p-tumanovo:#87b2dc;--p-gagarin:#5568ce;--p-polotsk:#3362af;--p-kratovo:#2b4182;--p-donskoy:#5c61c9;--p-mozhaysk:#394dab;--p-pavposad:#8885d6;--p-tambov:#2b8237;--p-mokhovoe:#5cc991;--p-michurinsk:#39ab58;--p-surava:#85d6b7;--p-belomest:#55c682;--p-goreloe:#37a44b;--p-orenburg:#7ed4ac;--p-kraskovo:#4ec473;--p-sevan:#349d7a;--p-other:#a39e94;}
+:root{--p-bokovo:#8c2a2e;--p-usadye:#d0403a;--p-odessa:#ec948a;--p-meshkovo:#f0852c;--p-bunakovo:#c04a94;--p-mikhalevo:#9a4a12;--p-ulyanikha:#d2b000;--p-gremyachka:#244f9e;--p-nikgai:#5a96e0;--p-kozmodem:#239a5f;--p-spb:#862744;--p-komsomolsk:#ce575a;--p-gorky:#b1334c;--p-saratov:#da8781;--p-moscow:#cc4f5b;--p-lyubertsy:#a93151;--p-shadrinsk:#d87a7a;--p-amsterdam:#ca485c;--p-khabarovsk:#a23c2f;--p-vidyaevo:#d67278;--p-zelenodolsk:#c8405e;--p-onega:#9b322d;--p-grodno:#d46b77;--p-front:#4d4740;--p-zenilovo:#932b2d;--p-ilyinskoe:#d26378;--p-korovina:#be4337;--p-rechki:#a0790d;--p-sakhnovo:#b07a3c;--p-virino:#efcd36;--p-ryazhsk:#276b86;--p-ranenburg:#5782ce;--p-ryazan:#337db1;--p-skopin:#8196da;--p-lopatino:#4f87cc;--p-vosleby:#3181a9;--p-taptykovo:#7a97d8;--p-rozhgai:#488dca;--p-kharkov:#2f44a2;--p-medvino:#729ad6;--p-borovki:#4093c8;--p-zimarovo:#2d4a9b;--p-bukhovoe:#6b9dd4;--p-golitsyno:#399bc5;--p-rykova:#2b4f93;--p-pashnevo:#63a2d2;--p-kaunas:#3754be;--p-lugansk:#29538c;--p-andijan:#5ca7d0;--p-shantalovo:#355bb6;--p-tumanovo:#87b2dc;--p-gagarin:#5568ce;--p-polotsk:#3362af;--p-kratovo:#2b4182;--p-donskoy:#5c61c9;--p-mozhaysk:#394dab;--p-pavposad:#8885d6;--p-tambov:#2b8237;--p-mokhovoe:#5cc991;--p-michurinsk:#39ab58;--p-surava:#85d6b7;--p-belomest:#55c682;--p-goreloe:#37a44b;--p-orenburg:#7ed4ac;--p-kraskovo:#4ec473;--p-sevan:#349d7a;--p-other:#a39e94;}
 /* Семейный архив — общий стиль */
 :root{
   --paper:#f5f1e8;--card:#fffdf9;--ink:#221d17;--ink2:#6b6256;--ink3:#9a9083;--line:#e2dacb;--line2:#d2c8b6;
@@ -7,7 +7,7 @@
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --mono:"SF Mono",Menlo,Consolas,monospace;
   --shadow:0 1px 2px rgba(60,40,20,.06),0 8px 24px rgba(60,40,20,.07);
-  --b-eg:#a8282d;--b-mt:#c04a94;--b-bg:#e06a12;--b-ts:#d2b000;--b-km:#2d62c4;--b-nv:#6cb0e8;--b-pp:#33409a;--b-nz:#239a5f;--b-tp:#86c96a;
+  --b-eg:#a8282d;--b-mt:#c04a94;--b-bg:#e06a12;--b-ts:#d2b000;--b-vn:#8c5a1e;--b-km:#2d62c4;--b-nv:#6cb0e8;--b-pp:#33409a;--b-nz:#239a5f;--b-tp:#86c96a;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:70px}
@@ -255,7 +255,7 @@ h3.gal i{font:500 12px var(--sans);font-style:normal;color:var(--ink3);margin-le
 details.more{margin-top:10px}details.more summary{cursor:pointer;color:var(--accent);font-size:14px;list-style:none;display:inline-block;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}details.more[open] summary{margin-bottom:4px}
 @media (max-width:900px){.strip{overflow-x:auto;-webkit-overflow-scrolling:touch}.strip svg{min-width:960px}.where div{flex-direction:column;gap:1px}}
 /* хронологии */
-.c-e{--cc:var(--b-eg)}.c-b{--cc:var(--b-bg)}.c-m{--cc:var(--b-mt)}.c-t{--cc:var(--b-ts)}.c-k{--cc:var(--b-km)}.c-n{--cc:var(--b-nz)}
+.c-e{--cc:var(--b-eg)}.c-b{--cc:var(--b-bg)}.c-m{--cc:var(--b-mt)}.c-t{--cc:var(--b-ts)}.c-v{--cc:var(--b-vn)}.c-k{--cc:var(--b-km)}.c-n{--cc:var(--b-nz)}
 i.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--cc,var(--ink3));flex:none}
 .chead .kick{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);font-weight:600}
 .chead h1{margin-top:4px}
