@@ -34,6 +34,21 @@ var tip=document.createElement('div');tip.className='vtip';document.body.appendC
 document.addEventListener('mouseover',function(e){var t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.classList.remove('on');return;}tip.innerHTML=t.getAttribute('data-tip');tip.classList.add('on');});
 document.addEventListener('mousemove',function(e){if(!tip.classList.contains('on')) return;var x=e.clientX+14,y=e.clientY+14;
   if(x+tip.offsetWidth>innerWidth-8) x=e.clientX-tip.offsetWidth-14;if(y+tip.offsetHeight>innerHeight-8) y=e.clientY-tip.offsetHeight-14;tip.style.left=x+'px';tip.style.top=y+'px';});
+// примечания в «Легендах»: карточка у номера; мышью — при наведении, на телефоне и с клавиатуры — по нажатию
+if(document.querySelector('sup.fn')){
+  var np=document.createElement('div'),nb=null,pin=false,nt=0;np.className='fnpop';np.hidden=true;np.setAttribute('role','note');document.body.appendChild(np);
+  var nOff=function(){clearTimeout(nt);if(nb) nb.setAttribute('aria-expanded','false');nb=null;pin=false;np.hidden=true;};
+  var nOn=function(b){clearTimeout(nt);if(nb===b) return;nOff();nb=b;b.setAttribute('aria-expanded','true');
+    np.innerHTML='<b class="n">Примечание '+b.textContent+'</b>'+b.parentNode.nextElementSibling.innerHTML;np.hidden=false;
+    var r=b.getBoundingClientRect(),W=document.documentElement.clientWidth,h=np.offsetHeight,up=r.bottom+10+h>innerHeight&&r.top-10-h>60;
+    np.style.left=Math.max(12,Math.min(r.left-24,W-np.offsetWidth-12))+scrollX+'px';np.style.top=(up?r.top-h-10:r.bottom+10)+scrollY+'px';};
+  var nBtn=function(e){return e.target.closest&&e.target.closest('sup.fn button');};
+  document.addEventListener('pointerover',function(e){if(e.pointerType!=='mouse') return;var b=nBtn(e);if(b){if(!pin) nOn(b);}
+    else if(np.contains(e.target)) clearTimeout(nt);else if(nb&&!pin){clearTimeout(nt);nt=setTimeout(nOff,220);}});
+  document.addEventListener('click',function(e){var b=nBtn(e);if(b){if(nb===b&&pin) nOff();else{if(nb!==b) nOn(b);clearTimeout(nt);pin=true;}}else if(nb&&!np.contains(e.target)) nOff();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&nb){var b=nb;nOff();b.focus();}});
+  addEventListener('resize',nOff);
+}
 // прямые предки: шапка поколений едет вместе со схемой, под указателем — линия от Данилы и предки человека
 var fan=document.getElementById('fan');
 if(fan){
