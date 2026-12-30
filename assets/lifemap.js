@@ -25,7 +25,7 @@ function dur(y){return y>=0.95?yrsWord(Math.round(y)):'меньше года';}
 function init(box){
   var D=JSON.parse(box.querySelector('script').textContent),view=box.querySelector('.lm-view'),cv=view.querySelector('canvas'),svg=view.querySelector('svg'),ctx=cv.getContext('2d');
   var tip=view.querySelector('.lm-tip'),rng=box.querySelector('input'),out=box.querySelector('output'),play=box.querySelector('.lm-play'),all=box.querySelector('.lm-all'),items=[].slice.call(box.querySelectorAll(D.pm?'.lm-list [data-i]':'.lm-list li'));
-  var P=D.p.map(function(p,i){return {i:i,tip:p.tip,me:p.me,s:p.s,far:p.far,u:p.u,n:p.n,x:mx(p.xy[1]),y:my(p.xy[0]),c:p.c,note:p.note,ap:p.ap,v:[]};});
+  var P=D.p.map(function(p,i){return {i:i,tip:p.tip,me:p.me,by:p.by,s:p.s,far:p.far,u:p.u,n:p.n,x:mx(p.xy[1]),y:my(p.xy[0]),c:p.c,note:p.note,ap:p.ap,v:[]};});
   D.e.forEach(function(e,i){P[e[0]].v.push({i:i,a:e[1],b:e[2],w:e[3],t:e[4],trip:e[5]});});
   var W=0,H=0,k=1,cx=0,cy=0,year=null,hov=-1,timer=null,LB=[],Y0=D.y[0],Y1=D.y[1],raf=0,KM=900;
   var X=function(x){return (x-cx)*k+W/2;},Y=function(y){return (cy-y)*k+H/2;};
@@ -34,6 +34,8 @@ function init(box){
   function here(p,y){return y!=null&&p.v.some(function(v){return Math.floor(v.a)<=y&&v.b>y;});}
   // карта мест: размер точки — вид места (1 — родовое гнездо, 2 — место жизни, 3 — где бывали)
   function psz(p){return p.me?12:[6,10.5,6,3.4][p.s||0]*(W<560?0.85:1);}
+  // место на экране; точку с пометкой by (сад рядом с городом) отодвигаем от соседней, чтобы на мелкой карте они не слились
+  function pos(p){var x=X(p.x),y=Y(p.y);if(p.by!=null){var q=P[p.by],qx=X(q.x),qy=Y(q.y),dx=x-qx,dy=y-qy,d=Math.hypot(dx,dy)||1,m=psz(p)+psz(q)+1;if(d<m){x=qx+dx/d*m;y=qy+dy/d*m;}}return [x,y];}
   function rad(yr){return Math.max(4,Math.min(1,W/760+0.25)*4.3*Math.sqrt(yr));}   // площадь круга — число лет
   function fit(list,maxk){var b=[1e9,1e9,-1e9,-1e9];list.forEach(function(p){b[0]=Math.min(b[0],p.x);b[2]=Math.max(b[2],p.x);b[1]=Math.min(b[1],p.y);b[3]=Math.max(b[3],p.y);});
     var px=W<560?56:110;k=Math.max(kmin(),Math.min(maxk||260,(W-2*px)/Math.max(1e-3,b[2]-b[0]),(H-90)/Math.max(1e-3,b[3]-b[1])));cx=(b[0]+b[2])/2;cy=(b[1]+b[3])/2;clamp();}
@@ -42,7 +44,7 @@ function init(box){
   function home(){var L=P.filter(function(p){return years(p)>=0.5&&!p.far;});if(L.length<2) L=P;
     // соседние деревни: разрешаем приблизить сильнее, чтобы круги не сливались
     var xs=L.map(function(p){return p.x;}),ys=L.map(function(p){return p.y;}),sp=Math.max(Math.max.apply(null,xs)-Math.min.apply(null,xs),Math.max.apply(null,ys)-Math.min.apply(null,ys)),near=L.length>1&&sp<(D.pm?1.5:0.4);
-    KM=near?3600:D.pm?3000:1500;fit(L,near?Math.min(3600,170/sp):0);}
+    KM=near?3600:D.pm?3000:1500;fit(L,near?Math.min(P.some(function(p){return p.by!=null;})?260:3600,170/sp):0);}
   function path(o){var p=o.p;ctx.moveTo(X(p[0]),Y(p[1]));for(var i=2;i<p.length;i+=2) ctx.lineTo(X(p[i]),Y(p[i+1]));}
   function base(){
     var x0=cx-W/2/k,x1=cx+W/2/k,y0=cy-H/2/k,y1=cy+H/2/k,vis=function(o){return o.b[0]<x1&&o.b[2]>x0&&o.b[1]<y1&&o.b[3]>y0;};
@@ -79,7 +81,7 @@ function init(box){
     for(var j=1;j<seq.length;j++){var a=P[D.e[seq[j-1]][0]],b=P[D.e[seq[j]][0]];if(a===b||D.pm) continue;
       var ax=X(a.x),ay=Y(a.y),bx=X(b.x),by=Y(b.y),dx=bx-ax,dy=by-ay;
       el('path',{'class':'lm-way'+(year!=null&&j===seq.length-1?' on':''),d:'M'+ax.toFixed(1)+','+ay.toFixed(1)+'Q'+((ax+bx)/2-dy*0.12).toFixed(1)+','+((ay+by)/2+dx*0.12-Math.abs(dx)*0.06).toFixed(1)+' '+bx.toFixed(1)+','+by.toFixed(1)},gL);}
-    var L=P.filter(function(p){return seen(p,year);}).map(function(p){var y=years(p,year);return {p:p,y:y,r:D.pm?psz(p):y>0?rad(y):5,x:X(p.x),y0:Y(p.y),on:here(p,year)};});
+    var L=P.filter(function(p){return seen(p,year);}).map(function(p){var y=years(p,year),c=pos(p);return {p:p,y:y,r:D.pm?psz(p):y>0?rad(y):5,x:c[0],y0:c[1],on:here(p,year)};});
     L.sort(function(a,b){return b.r-a.r;});
     L.forEach(function(o){var g=el('g',{'class':'lm-pt'+(o.y>0?'':' trip')+(o.p.ap?' ap':'')+(D.pm&&o.p.s?' s'+o.p.s:'')+(year!=null&&!o.on?' past':'')+(o.on?' now':'')+(hov===o.p.i?' hov':''),'data-p':o.p.i,style:'--c:'+o.p.c},gC);
       el('circle',{cx:o.x,cy:o.y0,r:o.r},g);if(o.r>9) el('circle',{'class':'d',cx:o.x,cy:o.y0,r:2.2},g);
@@ -160,7 +162,7 @@ function init(box){
   // мышь: щелчок по точке или подписи открывает страницу места; касание — сначала подсказка, второе касание открывает
   view.addEventListener('click',function(e){if(moved||e.target.closest('button')) return;var was=hov,b=point(e);if(b&&b.u&&(!touch||was===b.i)){if(e.metaKey||e.ctrlKey) window.open(b.u);else location.href=b.u;}});
   function point(e){if(e.target.closest('button')) return;var r=view.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,best=null,bd=1e9;
-    P.forEach(function(p){if(!seen(p,year)) return;var d=Math.hypot(X(p.x)-x,Y(p.y)-y),q=Math.max(9,D.pm?psz(p):rad(years(p,year)));var sc=D.pm?(p.me?400:(p.s||2)*100)+d:q*0.6+d;if(d<=q+3&&sc<bd){bd=sc;best=p;}});
+    P.forEach(function(p){if(!seen(p,year)) return;var c=pos(p),d=Math.hypot(c[0]-x,c[1]-y),q=Math.max(9,D.pm?psz(p):rad(years(p,year)));var sc=D.pm?(p.me?400:(p.s||2)*100)+d:q*0.6+d;if(d<=q+3&&sc<bd){bd=sc;best=p;}});
     if(!best) LB.some(function(l){if(x>=l[0]&&x<=l[2]&&y>=l[1]&&y<=l[3]){best=P[l[4]];return true;}return false;});
     view.classList.toggle('link',!!(best&&best.u));
     var i=best?best.i:-1;if(i!==hov){hov=i;redraw();}
